@@ -66,7 +66,7 @@ def backtracking_line_search(obj, w, loss_curr, g, v, alpha_init=1.0, rho=0.5, c
     return alpha, obj.objective(w + alpha * v)
 
 
-def newton_cg(w_init, obj, max_iter=20, tol=1e-6, cg_tol=1e-4, max_cg_iters=50):
+def newton_cg(w_init, obj, max_iter=200, tol=1e-9, cg_tol=1e-4, max_cg_iters=50):
     w = w_init.astype(float).copy()
     total_cg_iters = 0
 
