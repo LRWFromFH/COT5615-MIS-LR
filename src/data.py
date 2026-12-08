@@ -1,9 +1,7 @@
 #standardizes with TRAIN stats only and adds the bias column of 1s at the end
 import numpy as np
-from sklearn.datasets import load_breast_cancer, load_digits
+from sklearn.datasets import load_breast_cancer, load_digits, load_wine
 from sklearn.model_selection import train_test_split
-
-
 
 def load_task(name, test_size = 0.25, seed = 0):
 
@@ -15,6 +13,14 @@ def load_task(name, test_size = 0.25, seed = 0):
 
     elif name == "breast_cancer":
         X, y = load_breast_cancer(return_X_y=True)
+
+    elif name == "digits10":
+        d = load_digits()
+        X, y = d.data, d.target
+
+    elif name == "wine":
+        d = load_wine()
+        X, y = d.data, d.target
 
     else:
         raise ValueError("unknown task " + name)
@@ -34,7 +40,9 @@ def load_task(name, test_size = 0.25, seed = 0):
 
 
     #info the spec wants us to report
-    info = dict(task=name, N_train=len(ytr), N_test=len(yte), D=X.shape[1],
-                train_counts=np.bincount(ytr).tolist(), test_counts=np.bincount(yte).tolist())
+    n_classes = int(np.max(y)) + 1
+    info = dict(task=name, N_train=len(ytr), N_test=len(yte), D=X.shape[1], K=n_classes,
+                train_counts=np.bincount(ytr, minlength=n_classes).tolist(), 
+                test_counts=np.bincount(yte, minlength=n_classes).tolist())
 
     return prep(Xtr), prep(Xte), ytr, yte, info
