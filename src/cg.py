@@ -66,9 +66,13 @@ def backtracking_line_search(obj, w, loss_curr, g, v, alpha_init=1.0, rho=0.5, c
     return alpha, obj.objective(w + alpha * v)
 
 
-def newton_cg(w_init, obj, max_iter=200, tol=1e-9, cg_tol=1e-4, max_cg_iters=50):
+def newton_cg(w_init, obj, max_iter=200, tol=1e-6, cg_tol=1e-4, max_cg_iters=50):
     w = w_init.astype(float).copy()
     total_cg_iters = 0
+
+    initial_gradient, _ = obj.gradient_and_curvature(w)
+    initial_gradient_norm = np.linalg.norm(initial_gradient)
+    gradient_scale = max(1.0, initial_gradient_norm)
 
     for t in range(max_iter):
         loss = obj.objective(w)
@@ -77,7 +81,7 @@ def newton_cg(w_init, obj, max_iter=200, tol=1e-9, cg_tol=1e-4, max_cg_iters=50)
 
         print(f"Outer {t}: loss = {loss:.6f}, ||g|| = {grad_norm:.6e}")
 
-        if grad_norm < tol:
+        if grad_norm <= tol * gradient_scale:
             print("Converged.")
             break
 
